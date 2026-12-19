@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>LP Guardian • Stock Timer</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--line:#26334c;--muted:#91a0b9;--text:#f4f7ff;--accent:#9b8cff;--cyan:#69d9e8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#27305a 0,transparent 48%),var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);display:grid;place-items:center;padding:22px}
+main{width:min(100%,620px)}header{display:flex;align-items:center;gap:12px;margin-bottom:26px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#9b8cff,#53cde0);display:grid;place-items:center;color:#101426;font-size:24px;font-weight:900;box-shadow:0 8px 30px #7565d544}
+.brand{font-weight:800;letter-spacing:.09em}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.panel{background:linear-gradient(145deg,#151e31ee,#0e1626ee);border:1px solid var(--line);border-radius:25px;padding:25px;box-shadow:0 24px 80px #0006}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}.live{font-size:11px;color:#8bf0c2;background:#15372f;padding:7px 10px;border-radius:99px;font-weight:800;letter-spacing:.06em}
+h1{font-size:clamp(25px,6vw,34px);margin:17px 0 5px}.hint{color:var(--muted);font-size:14px}
+.timer{font-variant-numeric:tabular-nums;display:flex;justify-content:center;gap:clamp(7px,3vw,18px);margin:34px 0 25px}
+.unit{text-align:center;min-width:0;flex:1}.num{font-size:clamp(35px,10vw,62px);font-weight:850;letter-spacing:-.06em;background:linear-gradient(180deg,#fff,#b8c5e6);background-clip:text;color:transparent}.label{font-size:10px;color:var(--muted);letter-spacing:.18em;margin-top:4px}
+.colon{font-size:clamp(28px,7vw,48px);color:#64708b;padding-top:4px}
+.track{height:7px;border-radius:99px;background:#27334b;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:99px;transition:width .4s}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.tile{background:#0d1524;border:1px solid var(--line);border-radius:16px;padding:15px}.tile b{display:block;font-size:14px;margin-bottom:5px}.tile span{font-size:12px;color:var(--muted)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 3px 0;color:var(--muted);font-size:11px}a{color:#b7acff;text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:420px){.panel{padding:19px}.grid{grid-template-columns:1fr}.meta{font-size:11px}}
+</style></head>
+<body><main>
+<header><div class="logo">✦</div><div><div class="brand">LP GUARDIAN</div><div class="sub">Blox Fruits stock companion</div></div></header>
+<section class="panel">
+<div class="top"><div class="eyebrow">Next stock refresh</div><div class="live">● LIVE TIMER</div></div>
+<h1>Stock refresh countdown</h1><div class="hint">Counting down to the next 4-hour stock cycle.</div>
+<div class="timer" aria-live="off">
+<div class="unit"><div class="num" id="hours">00</div><div class="label">HOURS</div></div><div class="colon">:</div>
+<div class="unit"><div class="num" id="minutes">00</div><div class="label">MINUTES</div></div><div class="colon">:</div>
+<div class="unit"><div class="num" id="seconds">00</div><div class="label">SECONDS</div></div></div>
+<div class="track"><div class="fill" id="progress"></div></div>
+<div class="meta"><span id="next">Next refresh: --</span><span>Malaysia time (MYT)</span></div>
+<div class="grid">
+<div class="tile"><b>⏱ Every 4 hours</b><span>Normal stock schedule</span></div>
+<div class="tile"><b>🌐 FruityBlox</b><span>Stock source used by LP Guardian</span></div>
+</div>
+</section>
+<footer><span>LP Guardian • Dashboard</span><span><a href="https://discord.com/channels/1583749799629295769/1583749800459763724" target="_blank" rel="noopener">Open #stock in Discord ↗</a></span></footer>
+</main>
+<script>
+const HOUR=3600000, CYCLE=4*HOUR;
+const fmt=new Intl.DateTimeFormat('en-MY',{timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit',hour12:true});
+function tick(){
+ const now=Date.now(), next=Math.ceil((now+1)/CYCLE)*CYCLE, left=next-now;
+ const total=Math.max(0,Math.floor(left/1000));
+ document.getElementById('hours').textContent=String(Math.floor(total/3600)).padStart(2,'0');
+ document.getElementById('minutes').textContent=String(Math.floor(total%3600/60)).padStart(2,'0');
+ document.getElementById('seconds').textContent=String(total%60).padStart(2,'0');
+ document.getElementById('next').textContent='Next refresh: '+fmt.format(new Date(next));
+ const elapsed=CYCLE-left;
+ document.getElementById('progress').style.width=Math.max(0,Math.min(100,elapsed/CYCLE*100))+'%';
+}
+tick();setInterval(tick,250);
+</script></body></html>
